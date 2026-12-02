@@ -4,16 +4,19 @@ import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.map
-import com.example.avito2.data.local.JsonAdsDataSource
 import com.example.avito2.data.mapper.toDomain
 import com.example.avito2.data.paging.AdsPagingSource
+import com.example.avito2.data.source.AdsDataSource
 import com.example.avito2.domain.model.Ad
 import com.example.avito2.domain.repository.AdsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
+private const val PAGE_SIZE = 20
+private const val INITIAL_LOAD_SIZE = 60
+
 class AdsRepositoryImpl(
-    private val source: JsonAdsDataSource
+    private val source: AdsDataSource
 ) : AdsRepository {
 
     override fun getAds(
@@ -23,8 +26,8 @@ class AdsRepositoryImpl(
 
         return Pager(
             config = PagingConfig(
-                pageSize = 20,
-                initialLoadSize = 60,
+                pageSize = PAGE_SIZE,
+                initialLoadSize = INITIAL_LOAD_SIZE,
                 prefetchDistance = 5,
                 enablePlaceholders = false
             ),
@@ -32,7 +35,7 @@ class AdsRepositoryImpl(
                 AdsPagingSource(
                     source = source,
                     query = query,
-                    category = category
+                    category = category,
                 )
             }
         ).flow.map { pagingData ->

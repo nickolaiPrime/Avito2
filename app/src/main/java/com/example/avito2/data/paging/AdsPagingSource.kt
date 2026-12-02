@@ -2,14 +2,14 @@ package com.example.avito2.data.paging
 
 import androidx.paging.PagingSource
 import androidx.paging.PagingState
-import com.example.avito2.data.local.JsonAdsDataSource
 import com.example.avito2.data.local.dto.AdDto
+import com.example.avito2.data.source.AdsDataSource
 import kotlinx.coroutines.CancellationException
 
 class AdsPagingSource(
-    private val source: JsonAdsDataSource,
+    private val source: AdsDataSource,
     private val query: String,
-    private val category: String?
+    private val category: String?,
 ) : PagingSource<Int, AdDto>() {
 
     override suspend fun load(
@@ -75,13 +75,15 @@ class AdsPagingSource(
         val closestPage = state.closestPageToPosition(currentPos)
 
         closestPage?.let { page ->
-            page.prevKey?.let { prevKey ->
-                return prevKey + state.config.pageSize
-            }
 
             page.nextKey?.let { nextKey ->
                 return nextKey - page.data.size
             }
+
+            page.prevKey?.let { prevKey ->
+                return prevKey + state.config.pageSize
+            }
+
         }
         return null
     }

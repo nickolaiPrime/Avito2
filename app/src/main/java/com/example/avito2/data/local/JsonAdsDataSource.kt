@@ -2,19 +2,19 @@ package com.example.avito2.data.local
 
 import android.content.Context
 import com.example.avito2.data.local.dto.AdDto
+import com.example.avito2.data.source.AdsDataSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.decodeFromString
 
 class JsonAdsDataSource(
     private val context: Context,
-){
+) : AdsDataSource{
     private val mutex = Mutex()
     private var cachedAds: List<AdDto>? = null
 
-    suspend fun getAds() : List<AdDto>{
+    override suspend fun getAds() : List<AdDto>{
         mutex.lock()
         try{
             cachedAds?.let { ads ->
