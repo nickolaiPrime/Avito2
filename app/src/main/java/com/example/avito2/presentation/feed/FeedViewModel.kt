@@ -8,19 +8,27 @@ import com.example.avito2.domain.repository.AdsRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.FlowPreview
 
+@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class FeedViewModel(
     private val repository: AdsRepository
 ) : ViewModel() {
 
     private val searchQuery = MutableStateFlow("")
+    private val debounceSearchQuery = searchQuery
+        .debounce(300)
+        .onStart { emit(searchQuery.value) }
+        .distinctUntilChanged()
 
     private val selectedCategory = MutableStateFlow<String?>(null)
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val ads = combine(
-        searchQuery,
+        debounceSearchQuery,
         selectedCategory
     ) { query, category ->
         query to category
