@@ -3,6 +3,7 @@ package com.example.avito2
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import com.example.avito2.navigation.AppNavigation
 import com.example.avito2.presentation.feed.FeedScreen
 import com.example.avito2.presentation.feed.FeedViewModel
 import com.example.avito2.ui.theme.Avito2Theme
@@ -15,9 +16,7 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             Avito2Theme {
-                FeedScreen(
-                    viewModel = koinViewModel<FeedViewModel>()
-                )
+                AppNavigation()
             }
         }
     }

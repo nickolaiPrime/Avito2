@@ -33,7 +33,8 @@ private val categoryCodes = mapOf(
 @Composable
 fun FeedScreen(
     viewModel: FeedViewModel,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAdClick: (Long) -> Unit
 ) {
     val ads = viewModel.ads.collectAsLazyPagingItems()
 
@@ -151,7 +152,7 @@ fun FeedScreen(
                                 ad = ad,
                                 isFavorite = false,
                                 onFavoriteClick = {},
-                                onClick = {}
+                                onClick = { onAdClick(ad.id) }
                             )
                         }
                     }
