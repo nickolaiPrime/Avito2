@@ -1,106 +1,124 @@
-# Avito2 - Лента объявлений
+# Avito2 — Ads Feed
 
-## О проекте
+## About
 
-Avito2 - Android-приложение с лентой объявлений, разработанное в рамках задания P3 «Лента объявлений».
+Avito2 is an Android application with a feed of ads, developed as a learning project for the P3 “Ads Feed” assignment.
 
-Приложение загружает 1200 объявлений из локального JSON-файла, отображает их в виде карточек и поддерживает поиск, фильтрацию по категориям и постраничную загрузку.
+The app loads 1,200 ads from a local JSON file and displays them as cards. The feed supports search, category filtering, and paginated loading.
 
-## Технологии
+## Tech stack
 
 - Kotlin
 - Jetpack Compose
 - Material 3
+- Navigation Compose with type-safe routes
 - Paging 3
-- Kotlin Coroutines и Flow
+- Kotlin Coroutines and Flow
+- Kotlinx Serialization
 - Koin
 - Coil 3
 - JUnit 4
 - GitHub Actions
 
-## Возможности
+## Implemented features
 
-- Загрузка 1200 объявлений из JSON.
-- Кэширование разобранного списка в памяти.
-- Пагинация с использованием Paging 3.
-- Поиск по названию, описанию и местоположению.
-- Фильтрация по категориям.
-- Отображение объявлений в виде сетки из двух колонок.
-- Загрузка изображений через Coil 3.
-- Обработка состояний загрузки, ошибок и пустых результатов.
-- Повторная загрузка при ошибках.
+- Loading ads from a local JSON file.
+- In-memory caching of the parsed ads list.
+- Paginated feed using Paging 3.
+- Search by title, description, and location.
+- Debounced search input (300 ms).
+- Immediate category filtering without waiting for the search debounce.
+- Two-column grid of ad cards.
+- Image loading with Coil 3.
+- Loading, error, and empty states in the feed.
+- Retry after loading errors.
 
-## Архитектура
+## Architecture
 
-Проект разделён на три слоя:
+The project is separated into three layers:
 
-- `data` - источники данных, DTO, мапперы, Repository и PagingSource.
-- `domain` - модели и интерфейсы Repository.
-- `presentation` - экраны, UI-компоненты и ViewModel.
+- `data` — data sources, DTOs, mappers, Repository implementation, and PagingSource.
+- `domain` — domain models and Repository interfaces.
+- `presentation` — Compose screens, UI components, and ViewModels.
 
-Для получения объявлений используется интерфейс `AdsDataSource`, позволяющий отделить источник данных от логики пагинации.
+The `AdsDataSource` interface separates the source of ads from the paging and repository logic. The current implementation reads the ads from a JSON file in the app assets and caches the parsed list in memory.
 
-## Пагинация
+Koin is used for dependency injection.
 
-Используется Paging 3.
+## Pagination
 
-Параметры:
+The feed uses Paging 3 with the following configuration:
+
 - `pageSize = 20`
 - `initialLoadSize = 60`
 - `prefetchDistance = 5`
 
-Реализованы загрузка страниц, расчёт ключей предыдущей и следующей страниц, а также `getRefreshKey()`.
+The PagingSource handles page loading, previous and next keys, search, and category filtering.
 
-## Тестирование
+## Testing
 
-Добавлено 7 unit-тестов для `AdsPagingSource`:
+The project currently contains 9 JVM unit tests:
 
-- Первая загрузка и следующая страница.
-- Загрузка предыдущей страницы.
-- Поиск по названию.
-- Фильтрация по категории.
-- Пустой результат.
-- Обработка ошибок источника.
+**AdsPagingSource — 7 tests**
+- First page and next page loading.
+- Previous page loading.
+- Search by title.
+- Filtering by category.
+- Empty result.
+- Error from the data source.
 
-GitHub Actions автоматически запускает `testDebugUnitTest` при push и создании Pull Request в `master`.
+**FeedViewModel — 2 tests**
+- Rapid search input is debounced.
+- Category changes are applied immediately, without waiting for the search debounce.
 
-Дополнительные проверки `getRefreshKey`, отмены корутин, Repository и ViewModel пока не реализованы.
+GitHub Actions is configured to run `testDebugUnitTest` on pushes to `master` and on pull requests targeting `master`.
 
-## Запуск
+Repository and AdDetailsViewModel tests have not been added yet.
 
-Требования:
+## Run locally
+
+Requirements:
 - Android Studio.
 - JDK 17.
 - Android SDK 37.
 
-Клонировать репозиторий:
+Clone the repository:
 
 ```bash
 git clone https://github.com/nickolaiPrime/Avito2.git
 cd Avito2
 ```
 
-При подключённом Android-устройстве или запущенном эмуляторе выполнить:
+With an Android device connected or an emulator running:
 
 ```bash
 ./gradlew installDebug
 ```
 
-В Windows:
+On Windows:
 
 ```bash
 gradlew.bat installDebug
 ```
 
-## Релиз
+## Release
 
-[Avito2 v0.1.0 - скачать APK](https://github.com/nickolaiPrime/Avito2/releases/tag/v0.1.0)
+[Avito2 v0.1.0 — download APK](https://github.com/nickolaiPrime/Avito2/releases/tag/v0.1.0)
 
-## Что пока не реализовано
+## In progress
 
-- Debounce поиска.
-- Pull-to-refresh.
-- Экран подробной информации об объявлении.
-- Избранное с локальным сохранением.
-- Профилирование производительности прокрутки.
-- Unit-тесты Repository и ViewModel.
+The `feature/ad-details` branch contains the initial implementation for the ad details feature:
+
+- Type-safe navigation routes between the feed and ad details.
+- Loading an ad by ID through the Repository.
+- Ad details UI state and ViewModel, including loading, success, not-found, and error states.
+
+The dedicated ad details Compose screen, its navigation integration, and unit tests are not finished yet.
+
+## Planned
+
+- Complete the ad details screen.
+- Add pull-to-refresh.
+- Add locally stored favorites.
+- Add Repository and AdDetailsViewModel unit tests.
+- Profile feed scrolling performance.
