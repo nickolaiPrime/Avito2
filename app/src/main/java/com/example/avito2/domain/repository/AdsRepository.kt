@@ -9,4 +9,8 @@ interface AdsRepository {
         query: String = "",
         category: String? = null
     ): Flow<PagingData<Ad>>
+
+    suspend fun getAdById(
+        id : Long
+    ) : Ad?
 }

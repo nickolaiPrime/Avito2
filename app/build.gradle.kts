@@ -58,6 +58,7 @@ dependencies {
     implementation(libs.coil.network.okhttp)
     implementation(libs.androidx.compose.material.icons.extended)
     implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.room.ktx)
     testImplementation(libs.junit)
     testImplementation(libs.androidx.paging.common)
     testImplementation(libs.kotlinx.coroutines.test)

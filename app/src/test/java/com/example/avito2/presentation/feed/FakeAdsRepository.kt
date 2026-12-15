@@ -11,4 +11,8 @@ class FakeAdsRepository(private val queryList : MutableList<Pair<String,String?>
         queryList.add(query to category)
         return flowOf(PagingData.empty<Ad>())
     }
+
+    override suspend fun getAdById(id: Long): Ad? {
+        TODO("Not yet implemented")
+    }
 }

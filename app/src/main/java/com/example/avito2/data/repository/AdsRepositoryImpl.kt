@@ -44,4 +44,10 @@ class AdsRepositoryImpl(
             }
         }
     }
+
+    override suspend fun getAdById(
+        id: Long
+    ): Ad? {
+        return source.getAds().firstOrNull{it.id == id}?.toDomain()
+    }
 }
