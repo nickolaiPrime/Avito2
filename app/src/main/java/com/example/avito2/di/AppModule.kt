@@ -14,5 +14,5 @@ val appModule = module {
     single<AdsDataSource> { JsonAdsDataSource(androidContext()) }
     single<AdsRepository>{ AdsRepositoryImpl(get()) }
     viewModel{ FeedViewModel(get()) }
-    viewModel { AdDetailsViewModel(get()) }
+    viewModel { AdDetailsViewModel(get(), get()) }
 }

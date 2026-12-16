@@ -6,7 +6,9 @@
     "price": 25300,
     "category": "electronics",
     "imageUrls": [
-      "https://picsum.photos/seed/avito-ad-1-1/640/480"
+      "https://picsum.photos/seed/avito-ad-1-1/640/480",
+      "https://picsum.photos/seed/avito-ad-2-1/640/480",
+      "https://picsum.photos/seed/avito-ad-4-1/640/480"
     ],
     "location": "Казань",
     "createdAt": "2026-11-04T02:37:00Z"

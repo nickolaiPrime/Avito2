@@ -1,11 +1,12 @@
 package com.example.avito2.navigation
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
+import com.example.avito2.presentation.ad_details.AdDetailsScreen
+import com.example.avito2.presentation.ad_details.AdDetailsViewModel
 import com.example.avito2.presentation.feed.FeedScreen
 import com.example.avito2.presentation.feed.FeedViewModel
 import kotlinx.serialization.Serializable
@@ -31,10 +32,10 @@ fun AppNavigation(){
                 navController.navigate(AdDetailsRoute(adId))
             })
         }
-        composable<AdDetailsRoute>{ backStackEntry ->
-            val route = backStackEntry.toRoute<AdDetailsRoute>()
-            val adId = route.adId
-            Text("Объявление №$adId")
+        composable<AdDetailsRoute>{
+            val viewModel = koinViewModel<AdDetailsViewModel>()
+            val uiState = viewModel.uiState.collectAsStateWithLifecycle()
+            AdDetailsScreen(uiState.value, {navController.popBackStack()})
         }
     }
 
