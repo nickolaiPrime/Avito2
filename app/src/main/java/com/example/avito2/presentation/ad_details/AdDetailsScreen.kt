@@ -36,6 +36,7 @@ private val categoryCodes = mapOf(
 fun AdDetailsScreen(
     uiState: AdDetailsUiState,
     onBackClick: () -> Unit,
+    onRetryClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Scaffold(
@@ -112,7 +113,15 @@ fun AdDetailsScreen(
                         .padding(innerPadding),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text(uiState.message)
+                    Column(
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ){
+                        Text(uiState.message)
+                        TextButton(onClick = onRetryClick){
+                            Text("Повторить")
+                        }
+                    }
                 }
             }
         }

@@ -35,7 +35,7 @@ fun AppNavigation(){
         composable<AdDetailsRoute>{
             val viewModel = koinViewModel<AdDetailsViewModel>()
             val uiState = viewModel.uiState.collectAsStateWithLifecycle()
-            AdDetailsScreen(uiState.value, {navController.popBackStack()})
+            AdDetailsScreen(uiState = uiState.value, onBackClick = {navController.popBackStack()}, onRetryClick = viewModel::retry)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.example.avito2.presentation.ad_details
 
+import android.util.Log
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,25 +12,27 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import java.io.IOException
 
 class AdDetailsViewModel(
     private val repository: AdsRepository,
-    private val savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle
 ) : ViewModel(){
+    private val adId = savedStateHandle.toRoute<AdDetailsRoute>().adId
 
     private val _uiState = MutableStateFlow<AdDetailsUiState>(
         AdDetailsUiState.Loading
     )
 
-    private val adId = savedStateHandle.toRoute<AdDetailsRoute>().adId
-    init {
-        loadAd(adId)
-    }
     private var loadJob: Job? = null
 
     val uiState = _uiState.asStateFlow()
 
-    fun loadAd(adId : Long){
+    init {
+        loadAd()
+    }
+
+    private fun loadAd(){
         loadJob?.cancel()
         loadJob = viewModelScope.launch {
             try{
@@ -46,9 +49,21 @@ class AdDetailsViewModel(
                 throw e
             }
             catch (e : Exception){
-                _uiState.value = AdDetailsUiState.Error(e.message ?:"Ошибка")
+                Log.e("AdDetailsViewModel", "Failed to load ad", e)
+                _uiState.value = AdDetailsUiState.Error(errorToMessage(e))
             }
         }
 
+    }
+
+    fun retry(){
+        loadAd()
+    }
+
+    private fun errorToMessage(e: Throwable) : String{
+        return when(e){
+            is IOException -> "Не удалось загрузить данные. Проверьте подключение к интернету"
+            else -> "Произошла ошибка при загрузке объявления. Попробуйте ещё раз"
+        }
     }
 }
