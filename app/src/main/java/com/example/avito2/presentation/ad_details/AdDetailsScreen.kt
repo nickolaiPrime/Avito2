@@ -1,6 +1,10 @@
 
 package com.example.avito2.presentation.ad_details
 
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.util.Log
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement
@@ -17,10 +21,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import coil3.compose.SubcomposeAsyncImage
 import com.example.avito2.domain.model.Ad
+import com.example.avito2.domain.model.validSellerPhoneOrNull
 
 private val categoryCodes = mapOf(
     "electronics" to "Электроника",
@@ -53,7 +60,7 @@ fun AdDetailsScreen(
         },
         bottomBar = {
             if (uiState is AdDetailsUiState.Success) {
-                AdActionBar()
+                AdActionBar(validPhone = uiState.ad.sellerPhone.validSellerPhoneOrNull())
             }
         }
     ) { innerPadding ->
@@ -296,7 +303,25 @@ fun AdLocationSection(ad: Ad) {
 }
 
 @Composable
-fun AdActionBar() {
+fun AdActionBar(
+    validPhone : String?
+) {
+    val isContactAvailable = validPhone != null
+    val context = LocalContext.current
+
+    fun launchIntent(intent: Intent){
+        try{
+            context.startActivity(intent)
+        }
+        catch (e: ActivityNotFoundException){
+            Toast.makeText(context, "Приложение не найдено", Toast.LENGTH_SHORT).show()
+            Log.e("AdDetailsScreen", "Приложение не найдено", e)
+        }
+        catch(e: Exception){
+            Log.e("AdDetailsScreen", "Не удалось запустить Intent", e)
+        }
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -305,17 +330,25 @@ fun AdActionBar() {
         horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Button(
-            onClick = {},
+            onClick = {
+                val phone = validPhone?: return@Button
+                launchIntent(Intent(Intent.ACTION_SENDTO, "smsto:$phone".toUri()))
+            },
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(12.dp),
+            enabled = isContactAvailable
         ) {
             Text("Написать")
         }
 
         Button(
-            onClick = {},
+            onClick = {
+                val phone = validPhone?: return@Button
+                launchIntent(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
+            },
             modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp)
+            shape = RoundedCornerShape(12.dp),
+            enabled = isContactAvailable
         ) {
             Text("Позвонить")
         }

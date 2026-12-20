@@ -10,5 +10,6 @@ data class AdDto(
     val category: String,
     val imageUrls: List<String>,
     val location: String,
-    val createdAt: String
+    val createdAt: String,
+    val sellerPhone: String? = null
 )

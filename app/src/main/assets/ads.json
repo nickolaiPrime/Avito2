@@ -11,7 +11,8 @@
       "https://picsum.photos/seed/avito-ad-4-1/640/480"
     ],
     "location": "Казань",
-    "createdAt": "2026-11-04T02:37:00Z"
+    "createdAt": "2026-11-04T02:37:00Z",
+    "sellerPhone":  "+12025550100"
   },
   {
     "id": 2,
@@ -23,7 +24,8 @@
       "https://picsum.photos/seed/avito-ad-2-1/640/480"
     ],
     "location": "Самара",
-    "createdAt": "2025-12-04T17:24:00Z"
+    "createdAt": "2025-12-04T17:24:00Z",
+    "sellerPhone": "+12025550101"
   },
   {
     "id": 3,

@@ -12,6 +12,7 @@ fun AdDto.toDomain() : Ad {
         category = category,
         imageUrls = imageUrls,
         location = location,
-        createdAt = createdAt
+        createdAt = createdAt,
+        sellerPhone = sellerPhone
     )
 }
