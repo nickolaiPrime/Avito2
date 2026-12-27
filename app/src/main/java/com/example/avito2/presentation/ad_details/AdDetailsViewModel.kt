@@ -62,7 +62,7 @@ class AdDetailsViewModel(
 
     private fun errorToMessage(e: Throwable) : String{
         return when(e){
-            is IOException -> "Не удалось загрузить данные. Проверьте подключение к интернету"
+            is IOException -> "Не удалось загрузить объявление. Попробуйте еще раз"
             else -> "Произошла ошибка при загрузке объявления. Попробуйте ещё раз"
         }
     }

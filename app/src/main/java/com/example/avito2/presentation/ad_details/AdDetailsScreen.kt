@@ -17,6 +17,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -28,6 +29,12 @@ import androidx.core.net.toUri
 import coil3.compose.SubcomposeAsyncImage
 import com.example.avito2.domain.model.Ad
 import com.example.avito2.domain.model.validSellerPhoneOrNull
+import java.text.NumberFormat
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
+import java.util.Locale
 
 private val categoryCodes = mapOf(
     "electronics" to "Электроника",
@@ -211,7 +218,10 @@ fun AdPriceSection(ad: Ad) {
             .padding(horizontal = 16.dp, vertical = 8.dp)
     ) {
         Text(
-            text = "${ad.price} ₽",
+            text = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("ru-RU")).apply{
+                minimumFractionDigits = 0
+                maximumFractionDigits = 2
+            }.format(ad.price),
             style = MaterialTheme.typography.headlineMedium
         )
 
@@ -259,7 +269,17 @@ fun AdInfoSection(ad: Ad) {
             modifier = Modifier.fillMaxWidth()
         ){
             Text("Дата публикации")
-            Text(ad.createdAt, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
+            val formattedDate = remember(ad.createdAt) {
+                try {
+                    val formatter = DateTimeFormatter
+                        .ofPattern("dd.MM.yyyy HH:mm", Locale.forLanguageTag("ru-RU"))
+                        .withZone(ZoneId.systemDefault())
+                    formatter.format(Instant.parse(ad.createdAt))
+                } catch (e: DateTimeParseException) {
+                    "Дата неизвестна"
+                }
+            }
+            Text(formattedDate, modifier = Modifier.weight(1f), textAlign = TextAlign.End)
         }
     }
 }
@@ -290,12 +310,6 @@ fun AdLocationSection(ad: Ad) {
                 modifier = Modifier.weight(1f)
             ) {
                 Text(text = ad.location)
-
-                Text(
-                    text = "Местоположение объявления",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
             }
         }
 
@@ -315,42 +329,50 @@ fun AdActionBar(
         }
         catch (e: ActivityNotFoundException){
             Toast.makeText(context, "Приложение не найдено", Toast.LENGTH_SHORT).show()
-            Log.e("AdDetailsScreen", "Приложение не найдено", e)
+            Log.e("AdDetailsScreen", "Приложение не найдено")
         }
-        catch(e: Exception){
-            Log.e("AdDetailsScreen", "Не удалось запустить Intent", e)
+        catch(e: SecurityException){
+            Toast.makeText(context, "Не удалось открыть приложение", Toast.LENGTH_SHORT).show()
+            Log.e("AdDetailsScreen", "Не удалось открыть приложение")
         }
     }
 
-    Row(
+    Column(
         modifier = Modifier
-            .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surface)
-            .padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        Button(
-            onClick = {
-                val phone = validPhone?: return@Button
-                launchIntent(Intent(Intent.ACTION_SENDTO, "smsto:$phone".toUri()))
-            },
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp),
-            enabled = isContactAvailable
-        ) {
-            Text("Написать")
+            .padding(16.dp)
+            .fillMaxWidth()
+    ){
+        if(!isContactAvailable){
+            Text("Контакт продавца недоступен", modifier = Modifier.align(Alignment.CenterHorizontally))
+            Spacer(modifier = Modifier.height(10.dp))
         }
-
-        Button(
-            onClick = {
-                val phone = validPhone?: return@Button
-                launchIntent(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
-            },
-            modifier = Modifier.weight(1f),
-            shape = RoundedCornerShape(12.dp),
-            enabled = isContactAvailable
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text("Позвонить")
+            Button(
+                onClick = {
+                    val phone = validPhone?: return@Button
+                    launchIntent(Intent(Intent.ACTION_SENDTO, "smsto:$phone".toUri()))
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                enabled = isContactAvailable
+            ) {
+                Text("Написать")
+            }
+
+            Button(
+                onClick = {
+                    val phone = validPhone?: return@Button
+                    launchIntent(Intent(Intent.ACTION_DIAL, "tel:$phone".toUri()))
+                },
+                modifier = Modifier.weight(1f),
+                shape = RoundedCornerShape(12.dp),
+                enabled = isContactAvailable
+            ) {
+                Text("Позвонить")
+            }
         }
     }
 }
